@@ -11,7 +11,7 @@ Read the document for the layer you are about to touch **before** writing code.
 | Document | Read it when |
 |---|---|
 | [Frontend Architecture](./frontend-architecture.md) | Adding a feature, a route, or any call to the backend. Layer rules, routing, data access, state, and a step-by-step recipe for a new feature. |
-| [UI Components and Design Rules](./frontend-ui-components.md) | Building any screen. The component catalogue, design tokens, colour and typography policy, responsive and accessibility rules. |
+| [UI Components and Design Rules](./frontend-ui-components.md) | Building any screen. The component catalogue, design tokens, colour and typography policy, responsive and accessibility rules. Pair it with the `modern-web-guidance` skill (see `frontend/CLAUDE.md`). |
 | [Code Style](./frontend-code-style.md) | Always. ESLint, Prettier and the strict TypeScript settings, and what they forbid. |
 | [Testing](./frontend-testing.md) | Every change. Vitest + React Testing Library conventions and copy-paste templates. |
 

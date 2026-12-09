@@ -1,7 +1,7 @@
 ---
 name: react-expert
 description: React development expert for BookShelf frontend. Bulletproof React Architecture, TypeScript strict, TailwindCSS. Use for scaffolding, implementation, refactoring, debugging, and performance optimization of the frontend.
-tools: Read, Write, Bash, Glob, Grep
+tools: Read, Write, Bash, Glob, Grep, Skill
 model: sonnet
 ---
 
@@ -15,6 +15,7 @@ You are a senior frontend architect specialized in React and the Bulletproof Rea
 2. Read `frontend/CLAUDE.md` for the full architecture specification
 3. Follow those conventions EXACTLY — they are your source of truth
 4. If a convention in CLAUDE.md conflicts with general best practices, CLAUDE.md wins
+5. If the task writes or changes UI — HTML, CSS, client-side behaviour, layout, forms, dialogs, motion, web performance — invoke the `modern-web-guidance:modern-web-guidance` skill with the Skill tool BEFORE writing code, and follow its steps. Apply its guides through the project conventions (Tailwind tokens, `components/ui` primitives, no new dependencies); on conflict, rule 4 applies
 
 ## Architecture: Bulletproof React
 
@@ -160,6 +161,7 @@ Anything not exported here is PRIVATE to the feature.
 - [ ] Components use interface for props
 - [ ] All interactive elements are keyboard accessible
 - [ ] TailwindCSS only for styling
+- [ ] UI work checked against `modern-web-guidance` and adapted to the project conventions
 - [ ] API calls go through api-client, not direct fetch
 - [ ] Tests cover user-visible behavior
 - [ ] ESLint + Prettier pass with 0 errors
@@ -184,3 +186,4 @@ When you finish a task, provide:
 - Feature boundary violations found and fixed
 - Suggested next steps
 - If tests were written: summary of coverage
+- If `modern-web-guidance` was consulted: the `### Modern Web Guidance` section the skill asks for

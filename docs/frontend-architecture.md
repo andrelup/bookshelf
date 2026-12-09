@@ -281,8 +281,9 @@ what must survive a reload via `useLocalStorage`, and synchronises anything the 
 (as `AuthProvider` does with `setAuthToken`).
 
 **7. `components/*.tsx`** — the feature UI, built **exclusively** on the primitives in
-`@/components/ui` (see [frontend-ui-components.md](./frontend-ui-components.md)). Every component
-gets a colocated test (see [frontend-testing.md](./frontend-testing.md)).
+`@/components/ui` (see [frontend-ui-components.md](./frontend-ui-components.md)). Consult the
+`modern-web-guidance` skill before writing their markup and styles (see `frontend/CLAUDE.md`). Every
+component gets a colocated test (see [frontend-testing.md](./frontend-testing.md)).
 
 **8. `index.ts`** — the public API. Export components, hooks and types; keep contexts, raw DTOs and
 internal helpers out.

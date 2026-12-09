@@ -8,6 +8,12 @@ The live catalogue is the internal styleguide page at the route **`/componentes-
 (`app/pages/UiComponentsPage.tsx`, reachable from the "Desarrollo" group in the sidebar). Open it
 before designing a screen: it renders every primitive in its real states.
 
+Before writing the markup, styles or client-side behaviour of a screen, invoke the
+**`modern-web-guidance`** skill (a Claude Code plugin enabled for this project) to check how the web
+platform solves it today — dialogs, popovers, forms, layout, motion, image loading. Its guides are
+framework-agnostic: apply them **through** the rules in this document (tokens, primitives, Tailwind
+only), never around them. The usage rules live in `frontend/CLAUDE.md`.
+
 Companion documents: [architecture](./frontend-architecture.md),
 [code style](./frontend-code-style.md), [testing](./frontend-testing.md).
 
@@ -283,6 +289,8 @@ the route.
 ## 6. Checklist for a new screen
 
 - [ ] Opened `/componentes-ui` and reused what already exists.
+- [ ] Consulted `modern-web-guidance` for the platform features the screen uses, and applied its
+      guidance within the rules of this document.
 - [ ] Buttons, inputs, cards, avatars, badges, spinners and dialogs come from `components/ui`.
 - [ ] Empty / no-results / 404 / server-error states use the four state components.
 - [ ] Only token classes; no hex values, no `style` attribute, no new `.css` file.
