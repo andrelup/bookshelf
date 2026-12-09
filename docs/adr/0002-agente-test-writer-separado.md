@@ -1,6 +1,6 @@
 # ADR-0002: Agente `test-writer` separado para los tests del backend
 
-- **Estado:** Aceptado
+- **Estado:** Sustituido por ADR-0005
 - **Fecha:** 2026-11-13
 
 ## Contexto

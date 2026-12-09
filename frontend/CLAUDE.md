@@ -203,6 +203,7 @@ frontend/
 
 ## Testing
 
+- Tests are written by `frontend-tester`, never by the agent that implemented the change (root `CLAUDE.md`, Agents)
 - **Unit tests:** Vitest + React Testing Library
 - **E2E tests:** Playwright with the Page Object Model
 - Colocation: unit tests next to the component (`BookCard.test.tsx` next to `BookCard.tsx`)

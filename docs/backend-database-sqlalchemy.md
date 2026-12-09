@@ -315,7 +315,7 @@ Adding a `NOT NULL` column to a populated table uses `server_default` to backfil
 as the `version` migration does. An optional column is simply `nullable=True` and needs no
 backfill, as the `publisher` migration does.
 
-The `migration-helper` subagent automates this loop: it detects the model changes, autogenerates
+The `postgres-expert` subagent automates this loop: it detects the model changes, autogenerates
 the revision, reviews it against these rules and shows the SQL, and only applies it in a second,
 explicit call once the SQL has been approved.
 
@@ -345,7 +345,10 @@ Keep that contract when you extend it: new seed data goes through the repository
    inheritance from the Protocol.
 5. **Wiring** in `config/container.py`.
 6. **Fake** in `tests/fakes/`, honouring the same invariants (including optimistic locking).
-7. **Integration tests** with a session fixture in `tests/integration/conftest.py`.
+   Written by `backend-tester`, not by the agent that built steps 1–5 (see
+   [adding-a-feature.md](./adding-a-feature.md), «Who writes what»).
+7. **Integration tests** with a session fixture in `tests/integration/conftest.py`. Also written by
+   `backend-tester` (same reference).
 
 ---
 

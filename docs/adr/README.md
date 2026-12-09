@@ -42,6 +42,7 @@ No hace falta para cambios rutinarios que ya cubren las guías de `docs/`.
 | ADR | Título | Estado | Fecha |
 |---|---|---|---|
 | [0001](./0001-registrar-decisiones-de-arquitectura.md) | Registrar las decisiones de arquitectura con ADR | Aceptado | 2026-11-13 |
-| [0002](./0002-agente-test-writer-separado.md) | Agente `test-writer` separado para los tests del backend | Aceptado | 2026-11-13 |
-| [0003](./0003-agente-migration-helper.md) | Agente `migration-helper` para las migraciones de Alembic | Aceptado | 2026-11-13 |
+| [0002](./0002-agente-test-writer-separado.md) | Agente `test-writer` separado para los tests del backend | Sustituido por ADR-0005 | 2026-11-13 |
+| [0003](./0003-agente-migration-helper.md) | Agente `migration-helper` para las migraciones de Alembic | Sustituido por ADR-0005 | 2026-11-13 |
 | [0004](./0004-plugin-modern-web-guidance.md) | Plugin `modern-web-guidance` para el trabajo de UI web | Aceptado | 2026-11-19 |
+| [0005](./0005-agentes-y-skills-de-la-plantilla.md) | Agentes y skills tomados de la plantilla | Aceptado | 2026-12-09 |

@@ -31,6 +31,7 @@ Each subdirectory (`backend/`, `frontend/`) has its own CLAUDE.md with conventio
 | Read or write data, add an entity, write a migration | `docs/backend-database-sqlalchemy.md` |
 | Debug a ruff/mypy failure | `docs/backend-code-style.md` |
 | Write backend tests | `docs/backend-testing.md` |
+| Add a feature end to end (backend, frontend, or both), or hand work between agents | `docs/adding-a-feature.md` |
 | Make or change an architecture, tooling or workflow decision | `docs/adr/README.md` |
 
 `docs/README.md` is the index; consult it only if the table above does not resolve which document applies.
@@ -47,6 +48,22 @@ Enabled per project in `.claude/settings.json`, so every clone gets them.
 - Documentation language: Spanish
 - Type hints / strict types are mandatory in both stacks
 - All code must have tests. Minimum coverage: 80%
+
+## Agents
+
+Subagents live in `.claude/agents/`; delegate to the one that owns the work.
+
+- **Backend:** `fastapi-expert` (implements production code under `backend/src/`), `backend-tester` (writes and runs the pytest tests), `backend-reviewer` (read-only review), `postgres-expert` (schema, migrations, queries, the dev container), `db-seeder` (`backend/seed.py`), `swagger-documenter` (the OpenAPI docs)
+- **Frontend:** `react-expert` (implements production code under `frontend/src/`), `frontend-tester` (Vitest and React Testing Library tests today; Playwright E2E is the target, not installed yet), `frontend-reviewer` (read-only review)
+- **Common:** `code-quality-expert` (linters, formatters, type checkers, pre-commit), `docs-writer` (prose docs), `github-actions-expert` (`.github/`, CI), `docker-expert` (Docker and Compose)
+
+Skills in `.claude/skills/`: `add-feature` (a slice end to end), `commit`, `issue`. The `modern-web-guidance` skill (web best practices for UI code) comes from the plugin listed under «Claude Code plugins».
+
+**Who writes what.** Implementation and tests are done by different agents: implementer → test agent → reviewer → PR.
+
+- An implementing agent, that is, any agent that writes production code (`fastapi-expert`, `react-expert` and `postgres-expert` are examples, not a closed list), never writes or edits a test file; it may run the suite. A test agent never edits production code.
+- The test agent starts from the issue's acceptance criteria, not from the implementation. When a test reveals a bug it leaves the test red (no `skip`, no `xfail`) and reports it; the implementer then fixes the production code, never the test.
+- New tests go in their own commit, after the implementation commit, so the PR shows both steps. Updates to existing tests that an issue-mandated change breaks travel in the implementation commit, so that the existing suite stays green on every commit; the commit body says the test agent wrote them. `docs/adding-a-feature.md` («Who writes what») has the detail.
 
 ## Git
 

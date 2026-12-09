@@ -1,6 +1,6 @@
 # ADR-0003: Agente `migration-helper` para las migraciones de Alembic
 
-- **Estado:** Aceptado
+- **Estado:** Sustituido por ADR-0005
 - **Fecha:** 2026-11-13
 - **Issue / PR:** #15
 
