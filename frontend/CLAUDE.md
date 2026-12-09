@@ -8,7 +8,7 @@ The documentation map lives in the monorepo root CLAUDE.md. Open only the docume
 
 ## Modern web best practices — `modern-web-guidance`
 
-The `modern-web-guidance` plugin (enabled in `.claude/settings.json`, see `docs/adr/0003-plugin-modern-web-guidance.md`) keeps web platform knowledge newer than the model's training data.
+The `modern-web-guidance` plugin (enabled in `.claude/settings.json`, see `docs/adr/0004-plugin-modern-web-guidance.md`) keeps web platform knowledge newer than the model's training data.
 
 - **When:** before writing or changing any HTML, CSS or client-side behaviour — a new screen or component, layout, forms and validation, dialogs and popovers, motion, images, web performance. Invoke the `modern-web-guidance:modern-web-guidance` skill first and follow its search → retrieve → verify steps. Not needed for non-visual code (types, API modules, context plumbing) or tooling.
 - **Adapt, don't transplant:** the guides are framework-agnostic. Apply them through this stack — Tailwind token classes, the primitives in `components/ui`, no extra `.css` file, and no new dependency or polyfill without asking first.

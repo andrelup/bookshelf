@@ -1,4 +1,4 @@
-# ADR-0003: Plugin `modern-web-guidance` para el trabajo de UI web
+# ADR-0004: Plugin `modern-web-guidance` para el trabajo de UI web
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-11-19

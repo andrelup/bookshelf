@@ -39,7 +39,7 @@ Each subdirectory (`backend/`, `frontend/`) has its own CLAUDE.md with conventio
 
 Enabled per project in `.claude/settings.json`, so every clone gets them.
 
-- **`modern-web-guidance`** — before building or restyling any UI (HTML, CSS, client-side behaviour), invoke the `modern-web-guidance:modern-web-guidance` skill together with `docs/frontend-ui-components.md`. Never for backend, CI or Docker work. How to apply its guides to this stack: `frontend/CLAUDE.md`. Why: `docs/adr/0003-plugin-modern-web-guidance.md`.
+- **`modern-web-guidance`** — before building or restyling any UI (HTML, CSS, client-side behaviour), invoke the `modern-web-guidance:modern-web-guidance` skill together with `docs/frontend-ui-components.md`. Never for backend, CI or Docker work. How to apply its guides to this stack: `frontend/CLAUDE.md`. Why: `docs/adr/0004-plugin-modern-web-guidance.md`.
 
 ## Global conventions
 
