@@ -80,20 +80,20 @@ Read them off the ORM, do not trust this list to stay current — but as of toda
 
 Running the script is the verification. Anything less does not count.
 
-```bash
-cd backend
-ruff check . && ruff format --check . && mypy .
+Run from the repo root, with the Makefile targets (they load the root `.env`):
 
-docker compose -f ../infra/docker-compose.yml up -d postgres
-alembic upgrade head
-python seed.py
-python seed.py   # second run: must exit cleanly, not raise IntegrityError
+```bash
+make lint
+make db-up
+make migrate
+make seed
+make seed   # second run: must exit cleanly, not raise IntegrityError
 ```
 
 Then prove the data is really there, from the DB and not from your own logs — counting only the tables you actually seeded:
 
 ```bash
-psql -h localhost -U "$DB_USERNAME" -d "$DB_NAME" -c \
+psql -h localhost -p "$DB_PORT" -U "$DB_USERNAME" -d "$DB_NAME" -c \
   "select (select count(*) from users) users,
           (select count(*) from books) books,
           (select count(*) from favourite_lists) lists,

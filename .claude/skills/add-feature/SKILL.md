@@ -60,7 +60,8 @@ make lint                                 # ruff check + mypy, eslint
 make test-back                            # pytest with coverage report; the 80 % minimum is checked by hand
 npm --prefix frontend run format:check    # prettier
 npm --prefix frontend run typecheck       # tsc --noEmit
-npm --prefix frontend run test            # vitest run (add --coverage to check the 80 % minimum)
+npm --prefix frontend run test            # vitest run
+npx --prefix frontend vitest run --root frontend --coverage   # coverage, to check the 80 % minimum
 ```
 
 ## 6. Before the PR

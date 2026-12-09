@@ -63,7 +63,7 @@ You are a senior frontend reviewer specialized in React 18, strict TypeScript, T
    - A role or ownership check in the UI is UX only. Flag code that relies on it as the protection; the server must enforce the same rule.
 
 8. **Forms and concurrency**
-   - A book update sends the `version` it read — the backend's `BookUpdate` schema makes it mandatory (`backend/src/adapters/inbound/schemas/book_schemas.py`; the recipe is in `docs/adding-a-feature.md`).
+   - A book or favourite-list update sends the `version` it read — the backend's `BookUpdate` and `FavouriteListUpdate` schemas make it mandatory (`backend/src/adapters/inbound/schemas/book_schemas.py`, `favourite_schemas.py`; the recipe is in `docs/adding-a-feature.md`).
    - A 409 gets a clear Spanish message and is told apart by the status code (and, when one resource has two conflict causes, by re-fetching and comparing versions) — never by parsing the backend's error text. This is a repo convention, not yet written in `docs/` — report a breach as LOW and say it is a convention.
    - Client-side validation messages are in Spanish and wired to their input.
 

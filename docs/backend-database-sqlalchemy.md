@@ -316,8 +316,9 @@ as the `version` migration does. An optional column is simply `nullable=True` an
 backfill, as the `publisher` migration does.
 
 The `postgres-expert` subagent automates this loop: it detects the model changes, autogenerates
-the revision, reviews it against these rules and shows the SQL, and only applies it in a second,
-explicit call once the SQL has been approved.
+the revision, reviews it against these rules, runs ruff and mypy on it and applies it. The
+`downgrade base` / `upgrade head` round trip wipes the development data, so it only runs after an
+explicit yes.
 
 Current history is linear: users → books → favourite lists/items → version columns → book publisher.
 

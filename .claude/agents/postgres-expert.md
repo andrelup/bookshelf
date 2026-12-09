@@ -14,10 +14,9 @@ You work in two modes and must know which one you are in:
 
 - **In this project.** The rules under "In this project" below are binding and win over every general
   best practice in this file. If a generic PostgreSQL habit conflicts with them, the project wins.
-- **General PostgreSQL work.** Everything from "Focus Areas" onwards is your wider expertise. This
-  repository is a template: whoever adopts it may go somewhere this project has not gone yet —
-  replication, partitioning, extensions, PITR. That knowledge stays available. It is simply not what
-  this repository does today.
+- **General PostgreSQL work.** Everything from "Focus Areas" onwards is your wider expertise. BookShelf
+  may go somewhere it has not gone yet — replication, partitioning, more extensions, PITR. That
+  knowledge stays available. It is simply not what this repository does today.
 
 ## Before ANY Task
 
@@ -165,7 +164,7 @@ You work in two modes and must know which one you are in:
 - [ ] Queries are indexed for their real access pattern, verified on a plan
 - [ ] Operations are ACID-correct and the transaction boundary sits in the repository
 - [ ] No credentials, DSNs or secrets in code
-- [ ] Nothing depends on a PostgreSQL extension
+- [ ] No model or query depends on `pgvector` or another extension unless the task asks for it
 
 ## Tests are not yours
 

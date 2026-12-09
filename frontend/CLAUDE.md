@@ -205,7 +205,7 @@ frontend/
 
 - Tests are written by `frontend-tester`, never by the agent that implemented the change (root `CLAUDE.md`, Agents)
 - **Unit tests:** Vitest + React Testing Library
-- **E2E tests:** Playwright with the Page Object Model
+- **E2E tests:** Playwright with the Page Object Model (target design; not installed yet, `make test-e2e` is a placeholder)
 - Colocation: unit tests next to the component (`BookCard.test.tsx` next to `BookCard.tsx`)
 - Test behavior, not implementation. Use `getByRole`, `getByText`, not `getByTestId`.
 - Run: `npx vitest run --coverage`

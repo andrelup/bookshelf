@@ -69,14 +69,14 @@ Skills in `.claude/skills/`: `add-feature` (a slice end to end), `commit`, `issu
 
 - Conventional commits are mandatory: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`
 - The commit scope indicates the module: `feat(backend): add book search endpoint`, `fix(frontend): fix login redirect`
-- One branch per feature: `feature/short-name`
+- One branch per issue, created with `gh issue develop <issue-number> --base develop --checkout`
 - PRs against `develop`, always with passing tests
 
 ### Issue-driven workflow
 
 Every task originates from a GitHub issue. Always link the work back to the issue so closing it also closes the PR and deletes the branch automatically:
 
-- Create the feature branch from the issue (e.g. `gh issue develop <issue-number> --checkout`) so the branch is linked to the issue
+- Create the feature branch from the issue (`gh issue develop <issue-number> --base develop --checkout`; without `--base develop` the branch starts from `main`) so the branch is linked to the issue
 - When opening the PR, link it to the issue with a closing keyword in the PR body (`Closes #<issue-number>`) so merging the PR closes the issue, and closing the issue removes the associated PR and branch
 
 ## Docker
@@ -96,10 +96,10 @@ make dev-back     → backend on the host with hot reload (port 8000)
 make dev-front    → frontend on the host with hot reload (port 3000)
 make db-up        → only PostgreSQL in Docker, detached
 make dev          → docker compose up (whole environment)
-make test         → backend + frontend tests
+make test         → backend tests (frontend and e2e are not wired yet)
 make test-back    → backend tests only
-make test-front   → frontend tests only
-make test-e2e     → playwright tests
+make test-front   → placeholder: no frontend suite wired in the Makefile yet
+make test-e2e     → placeholder: Playwright is the target, not installed yet
 make lint         → backend + frontend linters
 make lint-front   → frontend ESLint only
 make format-front → rewrite the frontend with Prettier
