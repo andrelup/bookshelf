@@ -36,7 +36,7 @@ Real examples from the repo:
 ```
 feat(backend): sistema de versionado optimista en modelos SQLAlchemy
 test(backend): alcanzar 80% de coverage en tests unitarios
-chore(infra): SonarQube Community Edition con quality gate
+feat(frontend): reestilizar dashboard del vendedor
 ```
 
 ## Step 3 — Write the body
@@ -71,17 +71,16 @@ Rules for the body:
 
 ## Step 4 — Pick labels
 
-Only use labels that already exist (`gh label list`). Never create a new one without asking the user. Each issue normally carries three axes:
+Only use labels that already exist (`gh label list`). Never create a new one without asking the user. Each issue normally carries two axes, plus an optional third:
 
 | Axis | Labels | Rule |
 |---|---|---|
-| Phase | `fase-0` … `fase-5` | The project phase the work belongs to. |
-| Module | `backend`, `frontend`, `infra`, `agente` | One or more, matching the title's scope. |
+| Phase | `fase-0` … `fase-5` | The project phase the work belongs to. Not zero-padded — `fase-01` does not exist. |
+| Module | `backend`, `frontend`, `infra`, `agente` | One or more, matching the title's scope. There is no `CI/CD` label: `ci` work takes `infra`. |
 | Week | `semana-1` … `semana-14` | The planned week. Ask the user if it isn't obvious. |
+| Kind | `documentation`, `enhancement`, `bug` | Optional. The other GitHub defaults (`question`, `wontfix`, …) are not part of the usual scheme. |
 
-`bug`, `documentation`, `enhancement` and the other GitHub defaults are available but aren't part of the repo's usual scheme — don't add them unless the user asks.
-
-If you can't infer phase or week from context, **ask the user** rather than guessing.
+If you can't infer the phase or the week from context, **ask the user** rather than guessing.
 
 ## Step 5 — Create the issue
 
@@ -97,6 +96,30 @@ gh issue create \
 Write `issue-body.md` in the session scratchpad directory, as UTF-8, never inside the repo. Spanish text keeps its accents (`Descripción`, `Añadir`, `Criterio de aceptación`).
 
 Before running the command, show the user the title, the rendered body and the labels, and **wait for confirmation**. Creating an issue is outward-facing and hard to undo.
+
+## Step 5b — Dependencies and sub-issues
+
+Two conventions, and they are not interchangeable:
+
+**A sibling that must land first** goes in a footer at the very end of the body, after a `---` rule:
+
+```markdown
+---
+
+**Blocked by:** #79 (dominio y API de carrito/pedidos)
+```
+
+**A piece of a larger epic** becomes a real GitHub sub-issue of the parent. The parent then shows the progress bar and the navigable breakdown, and closing a child updates it on its own. The REST endpoint takes the child's **database id**, not its issue number:
+
+```bash
+R="repos/andrelup/bookshelf"
+id=$(gh api "$R/issues/80" --jq .id)
+gh api -X POST "$R/issues/79/sub_issues" -F sub_issue_id="$id"
+```
+
+Attach them **in dependency order**: the panel renders them in the order they were added, so the list doubles as the plan of execution. `gh api "$R/issues/79/sub_issues"` lists what is already attached.
+
+Use a sub-issue when the child is part of finishing the parent; use `Blocked by:` when the two are separate pieces of work that merely have an order.
 
 ## Step 6 — Report
 
