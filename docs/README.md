@@ -6,6 +6,12 @@ existing source rather than from intentions.
 
 Read the document for the layer you are about to touch **before** writing code.
 
+## Both stacks
+
+| Document | Read it when |
+|---|---|
+| [Adding a Feature End to End](./adding-a-feature.md) | Adding a slice that touches backend and frontend: build order, the contract between them, authorization, and who writes what (implementer, test agent, reviewer). |
+
 ## Frontend — `frontend/`
 
 | Document | Read it when |

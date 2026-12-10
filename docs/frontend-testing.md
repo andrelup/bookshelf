@@ -59,7 +59,8 @@ npx --prefix frontend vitest run --coverage
 3. **Query priority: `getByRole` first.** The codebase uses it 104 times across 19 files.
    `getByLabelText` for form fields, `getByText` for content with no accessible role.
    **`getByTestId` is never used — do not introduce it.** If an element is unreachable by role,
-   that is an accessibility bug in the component; fix the component.
+   that is an accessibility bug in the component: report it to the implementer (`react-expert`)
+   and do not work around it in the test; the test agent does not edit the component.
 4. **`userEvent`, not `fireEvent`.** Always `const user = userEvent.setup();` then
    `await user.click(...)`. (`MobileTabBar.test.tsx` still uses `fireEvent`; it is the exception,
    not the model.)

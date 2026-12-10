@@ -31,6 +31,7 @@ Each subdirectory (`backend/`, `frontend/`) has its own CLAUDE.md with conventio
 | Read or write data, add an entity, write a migration | `docs/backend-database-sqlalchemy.md` |
 | Debug a ruff/mypy failure | `docs/backend-code-style.md` |
 | Write backend tests | `docs/backend-testing.md` |
+| Add a feature end to end (backend, frontend, or both), or hand work between agents | `docs/adding-a-feature.md` |
 | Make or change an architecture, tooling or workflow decision | `docs/adr/README.md` |
 
 `docs/README.md` is the index; consult it only if the table above does not resolve which document applies.
@@ -48,18 +49,34 @@ Enabled per project in `.claude/settings.json`, so every clone gets them.
 - Type hints / strict types are mandatory in both stacks
 - All code must have tests. Minimum coverage: 80%
 
+## Agents
+
+Subagents live in `.claude/agents/`; delegate to the one that owns the work.
+
+- **Backend:** `fastapi-expert` (implements production code under `backend/src/`), `backend-tester` (writes and runs the pytest tests), `backend-reviewer` (read-only review), `postgres-expert` (schema, migrations, queries, the dev container), `db-seeder` (`backend/seed.py`), `swagger-documenter` (the OpenAPI docs)
+- **Frontend:** `react-expert` (implements production code under `frontend/src/`), `frontend-tester` (Vitest and React Testing Library tests today; Playwright E2E is the target, not installed yet), `frontend-reviewer` (read-only review)
+- **Common:** `code-quality-expert` (linters, formatters, type checkers, pre-commit), `docs-writer` (prose docs), `github-actions-expert` (`.github/`, CI), `docker-expert` (Docker and Compose)
+
+Skills in `.claude/skills/`: `add-feature` (a slice end to end), `commit`, `issue`. The `modern-web-guidance` skill (web best practices for UI code) comes from the plugin listed under «Claude Code plugins».
+
+**Who writes what.** Implementation and tests are done by different agents: implementer → test agent → reviewer → PR.
+
+- An implementing agent, that is, any agent that writes production code (`fastapi-expert`, `react-expert` and `postgres-expert` are examples, not a closed list), never writes or edits a test file; it may run the suite. A test agent never edits production code.
+- The test agent starts from the issue's acceptance criteria, not from the implementation. When a test reveals a bug it leaves the test red (no `skip`, no `xfail`) and reports it; the implementer then fixes the production code, never the test.
+- New tests go in their own commit, after the implementation commit, so the PR shows both steps. Updates to existing tests that an issue-mandated change breaks travel in the implementation commit, so that the existing suite stays green on every commit; the commit body says the test agent wrote them. `docs/adding-a-feature.md` («Who writes what») has the detail.
+
 ## Git
 
 - Conventional commits are mandatory: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`
 - The commit scope indicates the module: `feat(backend): add book search endpoint`, `fix(frontend): fix login redirect`
-- One branch per feature: `feature/short-name`
+- One branch per issue, created with `gh issue develop <issue-number> --base develop --checkout`
 - PRs against `develop`, always with passing tests
 
 ### Issue-driven workflow
 
 Every task originates from a GitHub issue. Always link the work back to the issue so closing it also closes the PR and deletes the branch automatically:
 
-- Create the feature branch from the issue (e.g. `gh issue develop <issue-number> --checkout`) so the branch is linked to the issue
+- Create the feature branch from the issue (`gh issue develop <issue-number> --base develop --checkout`; without `--base develop` the branch starts from `main`) so the branch is linked to the issue
 - When opening the PR, link it to the issue with a closing keyword in the PR body (`Closes #<issue-number>`) so merging the PR closes the issue, and closing the issue removes the associated PR and branch
 
 ## Docker
@@ -79,10 +96,10 @@ make dev-back     → backend on the host with hot reload (port 8000)
 make dev-front    → frontend on the host with hot reload (port 3000)
 make db-up        → only PostgreSQL in Docker, detached
 make dev          → docker compose up (whole environment)
-make test         → backend + frontend tests
+make test         → backend tests (frontend and e2e are not wired yet)
 make test-back    → backend tests only
-make test-front   → frontend tests only
-make test-e2e     → playwright tests
+make test-front   → placeholder: no frontend suite wired in the Makefile yet
+make test-e2e     → placeholder: Playwright is the target, not installed yet
 make lint         → backend + frontend linters
 make lint-front   → frontend ESLint only
 make format-front → rewrite the frontend with Prettier

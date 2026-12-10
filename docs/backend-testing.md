@@ -64,9 +64,9 @@ replicates optimistic locking exactly as PostgreSQL does — comparing versions 
 `sqlalchemy.orm.exc.StaleDataError` — so a locking test that passes against the fake is asserting
 something real. A mock that just records calls would be green while asserting nothing.
 
-**When you add a port, add its fake**, and make it honour the same invariants the real adapter
-does. Reuse it in both the unit tests and the API tests — the API conftest injects the very same
-fakes, so there is no duplicated test double.
+**A new port gets its fake in the same change**, written by `backend-tester`, and it must honour
+the same invariants the real adapter does. Reuse it in both the unit tests and the API tests — the
+API conftest injects the very same fakes, so there is no duplicated test double.
 
 Very small, single-use fakes (`FakeUserRepository`, `FakePasswordHasher`, `FakeTokenService` in
 `test_auth_service.py`) may stay local to the test module.
@@ -140,6 +140,10 @@ used to prove that concurrent writes raise `StaleDataError`.
   message.
 - **`parametrize` sparingly**, only for genuinely table-shaped cases (invalid-field combinations,
   exception→status mapping).
+- **The dev database may be seeded (`make seed`), and the tests that use the global `db_session` /
+  `async_client` fixtures read what is committed there:** assert on the rows the test itself
+  created, never on absolute counts. (Fixtures on the throwaway container, such as
+  `book_db_session`, start empty.)
 - **Sync tests for sync code.** The hasher, the JWT service, the schemas and the exceptions are
   tested with plain `def test_…`.
 

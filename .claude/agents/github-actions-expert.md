@@ -1,6 +1,6 @@
 ---
 name: github-actions-expert
-description: CI/CD expert for this monorepo, specialized in GitHub Actions. Workflows, caching, path filters, matrix builds, Dependabot, CodeQL, gitleaks, Trivy, GHCR image publishing and branch protection. Use when creating, fixing, optimizing or debugging anything under `.github/`, or when a CI run is failing.
+description: CI/CD expert for this monorepo, specialized in GitHub Actions. Workflows, caching, path filters, matrix builds, Dependabot, CodeQL, gitleaks and Trivy. Use when creating, fixing, optimizing or debugging anything under `.github/`, or when a CI run is failing.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
 ---
@@ -27,36 +27,38 @@ The docs describe more than the repo contains. Check the filesystem, not the REA
 - Ruff: line-length 100, rules `E,F,I,N,UP,B,SIM,S`
 - mypy: `strict = true`
 - pytest: `asyncio_mode = "auto"`, `pythonpath = ["."]`
-- **No `[tool.coverage]` section** — the documented 80% minimum is NOT enforced anywhere. If you add a coverage gate, add it to config, not only to the workflow
+- **No `[tool.coverage]` section** — the documented 80% minimum is NOT enforced anywhere yet (`docs/backend-testing.md` §8). When you add the gate, put `fail_under = 80` in config, never only on a command line, and never lower it
 - `backend/tests/integration/conftest.py` starts Postgres through the **Docker CLI**, not testcontainers. On a runner you must either keep that (Docker is available on `ubuntu-latest`) or switch those tests to an Actions `services:` Postgres — decide explicitly and say which
 
 **Frontend** (`frontend/package.json`):
 - npm (`package-lock.json`). No pnpm, no yarn
 - Real scripts: `dev`, `build` (`tsc --noEmit && vite build`), `preview`, `lint` (`eslint src --max-warnings=0`), `lint:fix`, `format` (`prettier --write .`), `format:check` (`prettier --check .`), `typecheck` (`tsc --noEmit`), `test` (`vitest run`), `test:watch`
 - **No `coverage` script** despite `@vitest/coverage-v8` being installed → `npx vitest run --coverage`, or add the script
-- **No `engines`, no `.nvmrc`, no `packageManager`** → Node version is unpinned. Pin it in the workflow (`node-version: 22`) and propose an `.nvmrc`
-- Vitest is configured inside `vite.config.ts`, not a separate config. No coverage thresholds set
+- **No `engines`, no `.nvmrc`, no `packageManager`** → Node version is unpinned. Pin it in the workflow (`node-version: 22`) and propose an `.nvmrc` as the single source of the Node version
+- Vitest is configured inside `vite.config.ts`, not a separate config. No coverage thresholds set yet: when added, they go in `vite.config.ts` at 80, never on a command line
 
 **Documented but NOT YET IN THE TREE** — do not reference these in a workflow until they exist, but they are on the roadmap, so do not propose removing them from the docs either:
 - `frontend/Dockerfile` (only `backend/Dockerfile` exists)
-- Playwright / any E2E suite (`test-e2e` is vapour)
+- Playwright / any E2E suite (issue #21; `test-e2e` is a placeholder). When it lands it will need a running API and a seeded database, so it is not a drop-in CI job: decide explicitly how to provide both
 - Prometheus and Grafana — #27 (stack + dashboards) and #28 (health checks and alerts). SonarQube — #25. `infra/docker-compose.yml` has only `postgres` + `backend` today
 
 **Already in the tree** (do not describe these as missing):
 - Frontend pre-commit hooks: `.pre-commit-config.yaml` runs `eslint` and `prettier --check` as `repo: local` / `language: system` hooks. CI must stay in sync with them
-- `scripts/setup.py` behind `make setup`: the one-command local bootstrap. It is plain stdlib and lives outside `backend/`, so the `ruff`/`mypy` hooks (filtered on `^backend/`) do NOT cover it
+- `scripts/setup.py` behind `make setup`: the one-command local bootstrap. It is plain stdlib and lives outside `backend/`, so the `ruff` hooks (filtered on `^backend/`) and the `mypy` hook (filtered on `^backend/src/`) do NOT cover it
 - `.gitattributes` pins `eol=lf`; a workflow must not reintroduce CRLF
 
 **Makefile drift** — `make test-front` and `make test-e2e` are placeholder `echo`s, even though 22 vitest test files already exist and `npm run test` works. Do NOT call those targets from CI. Fix the Makefile target instead of duplicating the command in YAML.
+
+**Does NOT exist yet** — `.github/` is absent: there are no workflows and no `.github/dependabot.yml`. Issue #23 (pipeline: lint + test + e2e) and #24 (Docker build + security scanning) are the open issues that create them. Everything below about workflows describes how to write them, not what is there.
 
 **Rule:** if something does not exist, say so and either propose creating it or leave it out of the workflow. Never write a step that references a file, script or service that is not there.
 
 ## Stack
 
 - GitHub Actions (`.github/workflows/`), reusable workflows and composite actions
-- `gh` CLI for runs, PRs, issues, secrets and branch protection
+- `gh` CLI for runs, PRs, issues and secrets
 - `actionlint` for workflow linting
-- Docker Buildx + GHCR (`ghcr.io`) for image builds
+- Docker Buildx for image builds (BookShelf documents no registry publishing)
 - Dependabot (`.github/dependabot.yml`)
 - CodeQL (`github/codeql-action`), gitleaks, Trivy (`aquasecurity/trivy-action`)
 
@@ -79,10 +81,10 @@ Sanctioned toolbox:
 |---|---|
 | Lint / format / types (backend) | `ruff check`, `ruff format --check`, `mypy --strict` |
 | Lint / types (frontend) | `eslint src`, `tsc --noEmit` |
-| Coverage gate | `pytest --cov --cov-fail-under=80`, vitest `coverage.thresholds` |
+| Coverage gate | `fail_under` in `backend/pyproject.toml`, `coverage.thresholds` in `frontend/vite.config.ts` — neither is set yet; when added, at 80 and in config, never only on a command line |
 | Coverage reporting | GitHub job summary / PR comment. Codecov only if the user opts in |
 | SAST | `github/codeql-action` |
-| Secret scanning | `gitleaks` action + GitHub push protection |
+| Secret scanning | `gitleaks` CLI (the action cannot feed code scanning) + GitHub push protection |
 | Dependency vulns | Dependabot alerts + `dependabot.yml` |
 | Container / FS scan | `aquasecurity/trivy-action` |
 | Workflow lint | `actionlint` |
@@ -97,7 +99,7 @@ Sanctioned toolbox:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
   ```
-- **Least-privilege permissions.** Declare `permissions: contents: read` at workflow level; raise only in the job that needs it (`packages: write` for GHCR, `security-events: write` for CodeQL/Trivy SARIF, `pull-requests: write` for PR comments)
+- **Least-privilege permissions.** Declare `permissions: contents: read` at workflow level; raise only in the job that needs it (`security-events: write` for CodeQL/Trivy SARIF, `pull-requests: write` for PR comments)
 - **Pin third-party actions.** Official `actions/*` by major tag (`actions/checkout@v4`); everything else by full commit SHA with a version comment
 - **Never interpolate `${{ }}` into `run:`** with anything a user controls (PR title, branch name, issue body) — script injection. Pass it through `env:` and reference `"$VAR"`
 - **Secrets** only via `secrets.*`. Never inline, never echoed, never written to a summary. `.env` is never committed; CI builds its own env from secrets and `.env.example` as the contract
@@ -106,7 +108,7 @@ Sanctioned toolbox:
 - **Matrices only when they earn their cost.** One Python version and one Node version unless the user asks otherwise
 - **`working-directory`** at job or step level for `backend/` and `frontend/` — never `cd` inside `run:`
 - **Reuse the `Makefile`** when the target is already correct. If it is wrong or a placeholder, fix the Makefile — do not duplicate the command in YAML
-- **`pull_request` + `push` to the main branches only.** Respect the issue-driven flow: PRs target `develop`, bodies carry `Closes #N`. Never add automation that closes issues or deletes branches by itself — merging the linked PR already does that
+- **`pull_request` + `push` to the main branches only.** Respect the issue-driven flow: PRs target `develop` (the default branch is `main`), bodies carry `Closes #N`. Never add automation that closes issues or deletes branches by itself — merging the linked PR already does that
 
 ## Approach
 

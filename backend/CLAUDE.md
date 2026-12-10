@@ -137,10 +137,11 @@ Note: `.pre-commit-config.yaml` lives at the **monorepo root** (git hooks are pe
 
 ## Testing
 
+- Tests are written by `backend-tester`, never by the agent that implemented the change (root `CLAUDE.md`, Agents)
 - Framework: pytest + pytest-asyncio + httpx.AsyncClient
 - AAA pattern: Arrange → Act → Assert (with comments)
 - Fixtures centralized in `conftest.py`: test DB, async client, authenticated user (customer and seller)
-- Unit tests: mock the ports, test domain services in isolation
+- Unit tests: fake the ports (hand-written in-memory fakes, not mocks; `docs/backend-testing.md` §3), test domain services in isolation
 - Integration tests: use a real test DB, verify the repositories
 - API tests: httpx.AsyncClient against the FastAPI app
 - Minimum coverage: 80%
