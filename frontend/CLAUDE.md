@@ -2,6 +2,19 @@
 
 SPA for a bookstore. This CLAUDE.md complements the monorepo root CLAUDE.md.
 
+## Documentation
+
+The documentation map lives in the monorepo root CLAUDE.md. Open only the document the current task calls for — never load them all.
+
+## Modern web best practices — `modern-web-guidance`
+
+The `modern-web-guidance` plugin (enabled in `.claude/settings.json`, see `docs/adr/0004-plugin-modern-web-guidance.md`) keeps web platform knowledge newer than the model's training data.
+
+- **When:** before writing or changing any HTML, CSS or client-side behaviour — a new screen or component, layout, forms and validation, dialogs and popovers, motion, images, web performance. Invoke the `modern-web-guidance:modern-web-guidance` skill first and follow its search → retrieve → verify steps. Not needed for non-visual code (types, API modules, context plumbing) or tooling.
+- **Adapt, don't transplant:** the guides are framework-agnostic. Apply them through this stack — Tailwind token classes, the primitives in `components/ui`, no extra `.css` file, and no new dependency or polyfill without asking first.
+- **Project rules win:** when a guide contradicts this file or `docs/frontend-*.md`, follow the project and say so in your reply.
+- **Browser support:** there is no project-specific policy yet, so the guides' default applies — Baseline Widely available features without fallbacks; anything newer only with the fallback the guide prescribes.
+
 ## Stack
 
 - React 18
@@ -125,6 +138,7 @@ frontend/
 2. **A feature does NOT import directly from another feature.** If `wishlist` needs the `Book` type, that type must live in the global `types/`, or the `books` feature must export it from its `index.ts` and `wishlist` imports it from `@/features/books`.
 
 3. **Each feature's `index.ts` is its public contract.** Only what is exported there is accessible from outside:
+
    ```typescript
    // features/auth/index.ts
    export { LoginForm } from './components/LoginForm';
@@ -189,8 +203,9 @@ frontend/
 
 ## Testing
 
+- Tests are written by `frontend-tester`, never by the agent that implemented the change (root `CLAUDE.md`, Agents)
 - **Unit tests:** Vitest + React Testing Library
-- **E2E tests:** Playwright with the Page Object Model
+- **E2E tests:** Playwright with the Page Object Model (target design; not installed yet, `make test-e2e` is a placeholder)
 - Colocation: unit tests next to the component (`BookCard.test.tsx` next to `BookCard.tsx`)
 - Test behavior, not implementation. Use `getByRole`, `getByText`, not `getByTestId`.
 - Run: `npx vitest run --coverage`
